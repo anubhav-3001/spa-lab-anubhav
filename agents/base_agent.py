@@ -27,7 +27,7 @@ class BaseAgent(ABC):
         
         # Ollama configuration
         self.ollama_url = "http://localhost:11434/api/generate"
-        self.model = "deepseek-r1:1.5b"  # Reasoning model, better at following logical rules
+        self.model = "qwen3:4b"  # User requested model
     
     def get_system_prompt(self) -> str:
         """Get system prompt for this agent"""
@@ -82,12 +82,16 @@ Be thorough but concise. Focus on your area of expertise."""
             response = requests.post(
                 self.ollama_url,
                 json=payload,
-                timeout=120  # Increased from 30 to 120 seconds for complex prompts
+                timeout=180  # Increased to 180 seconds for larger models
             )
             
             if response.status_code == 200:
                 result = response.json()
-                return result.get('response', '')
+                # Qwen3 models put output in 'thinking' field, others use 'response'
+                output = result.get('response', '')
+                if not output and 'thinking' in result:
+                    output = result.get('thinking', '')
+                return output
             else:
                 return f"Error: Ollama returned status {response.status_code}"
                 

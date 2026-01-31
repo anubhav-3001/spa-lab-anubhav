@@ -40,9 +40,16 @@ class RiskAssessorAgent(BaseAgent):
         profile = streaming_context.get('profile', {})
         
         amount = transaction['amount']
-        avg_amount = profile.get('avg_amount', 0)
+        
+        # FIXED: Check baseline first (normalized), then profile
+        baseline = streaming_context.get('baseline', {})
+        avg_amount = baseline.get('avg_amount', 0)
+        if avg_amount == 0 and profile:
+            avg_amount = profile.get('average_transaction_amount', 0)
         
         # SIMPLE PROMPT FOR SMALL MODEL
+        transaction_history = context.get('transaction_history', 'No history available') if context else 'No history available'
+        
         prompt = f"""You are assessing financial risk.
 
 TRANSACTION:
@@ -53,8 +60,12 @@ BASELINE:
 - Customer average: INR {avg_amount:.2f}
 - Transactions in window: {velocity.get('transaction_count', 0)}
 
+{transaction_history}
+
 ANALYSIS:
-Current amount is {amount:.2f}, customer average is {avg_amount:.2f}.
+Current amount: {amount:.2f}
+Customer average: {avg_amount:.2f}
+Ratio: {(amount / avg_amount) if avg_amount > 0 else 0:.2f}x
 Deviation: {((amount / avg_amount - 1) * 100) if avg_amount > 0 else 0:.0f}%
 
 RULES:
@@ -63,6 +74,7 @@ RULES:
 3. If amount is 2-5x average: Return score 50-65 (moderate spike)
 4. If amount <= 2x average: Return score 15-25 (normal variation)
 5. If velocity > 10: Add +20 to score (velocity multiplier)
+6. LOOK AT HISTORY: Check if amounts are progressively increasing
 
 Return JSON:
 {{
@@ -88,23 +100,18 @@ Return JSON:
                 if response_clean.startswith('json'):
                     response_clean = response_clean[4:].strip()
             
+            # Use regex to find JSON
+            import re
+            json_match = re.search(r'\{[\s\S]*\}', response_clean)
+            if json_match:
+                response_clean = json_match.group(0)
+            
             result = json.loads(response_clean)
+            # Ensure agent_name is set
             result['agent_name'] = self.name
             
-            # CRITICAL OVERRIDE: Force correct scores for first transaction or normal amounts
-            if avg_amount == 0:
-                result['score'] = 15
-                result['confidence'] = 85
-                result['analysis'] = "First transaction - establishing baseline"
-                result['key_findings'] = ["First transaction for customer"]
-            elif amount <= 2000:
-                result['score'] = min(result.get('score', 20), 25)
-                result['analysis'] = f"Normal purchase amount INR {amount:.2f}"
-            
-            return result
-            
         except json.JSONDecodeError:
-            return {
+            result = {
                 'agent_name': self.name,
                 'score': 50,
                 'confidence': 30,
@@ -117,3 +124,19 @@ Return JSON:
                     'progressive_testing': False
                 }
             }
+            
+        # Post-processing overrides for BOTH success and failure cases
+        deviation_pct = ((amount / avg_amount - 1) * 100) if avg_amount > 0 else 0
+        tx_count = velocity.get('transaction_count', 0)
+        
+
+                
+        # Override 2: Exact match amount -> Very Low Risk
+        if abs(deviation_pct) < 1.0:
+            result['score'] = 10
+            
+        # Ensure key_findings exists and is valid
+        if 'key_findings' not in result or not isinstance(result['key_findings'], list) or not result['key_findings']:
+            result['key_findings'] = [result.get('analysis', 'Risk assessment based on risk analysis')]
+        
+        return result

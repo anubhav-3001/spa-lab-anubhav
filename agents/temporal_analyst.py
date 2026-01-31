@@ -44,12 +44,16 @@ class TemporalAnalystAgent(BaseAgent):
         time_span = velocity.get('time_span_minutes', 0)
         
         # INTELLIGENT PROMPT
+        transaction_history = context.get('transaction_history', 'No history available') if context else 'No history available'
+        
         prompt = f"""You are detecting automated/scripted behavior in transactions.
 
 TIMING CONTEXT:
 - Transactions: {tx_count} in {time_span:.1f} minutes
 - Velocity: {vel_score:.2f} transactions/minute
 - Time between transactions: {(time_span / tx_count if tx_count > 0 else 0):.1f} minutes average
+
+{transaction_history}
 
 ANALYSIS:
 Evaluate if this shows automated behavior:
@@ -61,6 +65,7 @@ Consider:
 - {tx_count} transactions in {time_span:.1f} minutes
 - Regular intervals suggest scripted behavior
 - Irregular timing suggests human
+- LOOK AT HISTORY: Check timestamps for regular intervals
 
 Return JSON with your assessment:
 {{
@@ -89,23 +94,12 @@ Return JSON with your assessment:
             result = json.loads(response_clean)
             result['agent_name'] = self.name
             
-            # CRITICAL OVERRIDE: Force correct scores for low velocity
-            tx_count = velocity.get('transaction_count', 0)
-            vel_score = velocity.get('velocity_score', 0)
-            if tx_count <= 1:
-                result['score'] = 10
-                result['confidence'] = 85
-                result['analysis'] = "Single transaction - no timing pattern detected"
-                result['key_findings'] = ["Insufficient data for temporal analysis"]
-                result['temporal_indicators'] = {
-                    'scripted_behavior': False,
-                    'regular_intervals': False,
-                    'unusual_hours': False,
-                    'high_frequency': False
-                }
-            elif vel_score < 1.0:
-                result['score'] = min(result.get('score', 20), 20)
-                result['analysis'] = "Low velocity - human behavior pattern"
+            # CRITICAL OVERRIDE: REMOVED to FORCE OLLAMA
+            # tx_count = velocity.get('transaction_count', 0)
+            # vel_score = velocity.get('velocity_score', 0)
+            # if tx_count <= 1: ... (Removed)
+            
+
             
             return result
             

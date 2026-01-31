@@ -16,12 +16,9 @@ from typing import Dict, Optional, List
 from collections import defaultdict
 import os
 
-try:
-    from rocksdict import Rdict
-    ROCKSDB_AVAILABLE = True
-except ImportError:
-    ROCKSDB_AVAILABLE = False
-    print("⚠️ RocksDB not available, using in-memory KTable simulation")
+# FORCE DISABLE ROCKSDB FOR STABILITY
+ROCKSDB_AVAILABLE = False
+print("⚠️ RocksDB manually disabled, using in-memory KTable simulation")
 
 
 class VelocityWindow:
@@ -38,13 +35,20 @@ class VelocityWindow:
     
     def add_transaction(self, tx: Dict) -> Dict:
         """Add transaction to window and return updated velocity metrics"""
-        timestamp = datetime.fromisoformat(tx['timestamp'])
-        
+        try:
+            timestamp = datetime.fromisoformat(tx['timestamp'])
+        except ValueError:
+            # Handle potential 'Z' issue
+            t_str = str(tx['timestamp']).replace('Z', '+00:00')
+            timestamp = datetime.fromisoformat(t_str)
+            
+        # DEBUG LOGGING
         # Initialize window if first transaction
         if self.window_start is None:
             self.window_start = timestamp
             self.window_end = timestamp + self.window_size
         
+        # Check if we need to tumble (advance) the window
         # Check if we need to tumble (advance) the window
         if timestamp >= self.window_end:
             # Tumble the window - clear old transactions
@@ -77,6 +81,7 @@ class VelocityWindow:
                 'rapid_fire_detected': False,
                 'window_start': None,
                 'window_end': None,
+                'recent_transactions': [],
             }
         
         total_amount = sum(t['amount'] for t in self.transactions)
@@ -97,6 +102,19 @@ class VelocityWindow:
             (len(self.transactions) > 10 and unique_merchants > 5)  # Card testing pattern
         )
         
+        # Get recent transaction summary (last 5 or all if fewer)
+        recent_txns = self.transactions[-5:] if len(self.transactions) > 5 else self.transactions
+        recent_summary = [
+            {
+                'timestamp': t['timestamp'].isoformat(),
+                'amount': t['amount'],
+                'merchant': t['merchant'],
+                'category': t['category'],
+                'location': t['location']
+            }
+            for t in recent_txns
+        ]
+        
         return {
             'transaction_count': len(self.transactions),
             'total_amount': total_amount,
@@ -108,6 +126,7 @@ class VelocityWindow:
             'rapid_fire_detected': rapid_fire,
             'window_start': self.window_start.isoformat() if self.window_start else None,
             'window_end': self.window_end.isoformat() if self.window_end else None,
+            'recent_transactions': recent_summary,
         }
     
     def to_dict(self) -> Dict:
@@ -164,11 +183,17 @@ class VelocityKTable:
         
         # Initialize state store
         if ROCKSDB_AVAILABLE:
-            os.makedirs(state_dir, exist_ok=True)
-            db_path = os.path.join(state_dir, 'velocity_ktable')
-            self.db = Rdict(db_path)
-            self.use_rocksdb = True
-            print(f"✅ Velocity KTable initialized with RocksDB: {db_path}")
+            try:
+                os.makedirs(state_dir, exist_ok=True)
+                db_path = os.path.join(state_dir, 'velocity_ktable')
+                self.db = Rdict(db_path)
+                self.use_rocksdb = True
+                print(f"✅ Velocity KTable initialized with RocksDB: {db_path}")
+            except Exception as e:
+                print(f"⚠️ RocksDB initialization failed: {e}")
+                print("⚠️ Falling back to in-memory Velocity KTable")
+                self.db = {}
+                self.use_rocksdb = False
         else:
             self.db = {}  # In-memory fallback
             self.use_rocksdb = False
@@ -185,9 +210,12 @@ class VelocityKTable:
         """Get value from state store"""
         key = self._get_key(customer_id)
         if self.use_rocksdb:
-            value = self.db.get(key)
-            if value:
-                return json.loads(value)
+            try:
+                value = self.db.get(key)
+                if value:
+                    return json.loads(value)
+            except:
+                pass
         else:
             return self.db.get(customer_id)
         return None
@@ -196,7 +224,10 @@ class VelocityKTable:
         """Put value to state store"""
         key = self._get_key(customer_id)
         if self.use_rocksdb:
-            self.db[key] = json.dumps(value)
+            try:
+                self.db[key] = json.dumps(value)
+            except:
+                pass
         else:
             self.db[customer_id] = value
     
@@ -249,12 +280,16 @@ class VelocityKTable:
                 'rapid_fire_detected': False,
                 'window_start': None,
                 'window_end': None,
+                'recent_transactions': [],
             }
     
     def close(self):
         """Close the state store"""
         if self.use_rocksdb and hasattr(self.db, 'close'):
-            self.db.close()
+            try:
+                self.db.close()
+            except:
+                pass
 
 
 class CustomerProfileKTable:
@@ -268,11 +303,17 @@ class CustomerProfileKTable:
         self.lock = threading.Lock()
         
         if ROCKSDB_AVAILABLE:
-            os.makedirs(state_dir, exist_ok=True)
-            db_path = os.path.join(state_dir, 'customer_profiles_ktable')
-            self.db = Rdict(db_path)
-            self.use_rocksdb = True
-            print(f"✅ Customer Profile KTable initialized with RocksDB: {db_path}")
+            try:
+                os.makedirs(state_dir, exist_ok=True)
+                db_path = os.path.join(state_dir, 'customer_profiles_ktable')
+                self.db = Rdict(db_path)
+                self.use_rocksdb = True
+                print(f"✅ Customer Profile KTable initialized with RocksDB: {db_path}")
+            except Exception as e:
+                print(f"⚠️ RocksDB initialization failed: {e}")
+                print("⚠️ Falling back to in-memory Customer Profile KTable")
+                self.db = {}
+                self.use_rocksdb = False
         else:
             self.db = {}
             self.use_rocksdb = False
@@ -285,7 +326,10 @@ class CustomerProfileKTable:
         key = self._get_key(customer_id)
         with self.lock:
             if self.use_rocksdb:
-                self.db[key] = json.dumps(profile)
+                try:
+                    self.db[key] = json.dumps(profile)
+                except:
+                    pass
             else:
                 self.db[customer_id] = profile
     
@@ -294,16 +338,22 @@ class CustomerProfileKTable:
         key = self._get_key(customer_id)
         with self.lock:
             if self.use_rocksdb:
-                value = self.db.get(key)
-                if value:
-                    return json.loads(value)
+                try:
+                    value = self.db.get(key)
+                    if value:
+                        return json.loads(value)
+                except:
+                    pass
             else:
                 return self.db.get(customer_id)
         return None
     
     def close(self):
         if self.use_rocksdb and hasattr(self.db, 'close'):
-            self.db.close()
+            try:
+                self.db.close()
+            except:
+                pass
 
 
 # ============================================================================

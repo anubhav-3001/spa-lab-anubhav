@@ -43,6 +43,8 @@ class GeographicAnalystAgent(BaseAgent):
         time_span = velocity.get('time_span_minutes', 0)
         
         # INTELLIGENT PROMPT
+        transaction_history = context.get('transaction_history', 'No history available') if context else 'No history available'
+        
         prompt = f"""You are analyzing transaction location patterns.
 
 TRANSACTION:
@@ -53,12 +55,15 @@ GEOGRAPHIC CONTEXT:
 - Time span: {time_span:.1f} minutes
 - Transaction count: {velocity.get('transaction_count', 0)}
 
+{transaction_history}
+
 ANALYSIS:
 Evaluate geographic risk:
 - {unique_locs} location(s) in {time_span:.1f} minutes
 - Is it physically possible to be in {unique_locs} different locations in {time_span:.1f} minutes?
 - Single location = normal behavior
 - Multiple locations in short time = suspicious (VPN/proxy or impossible travel)
+- LOOK AT HISTORY: Check if locations are changing rapidly
 
 Return JSON with your assessment:
 {{
@@ -87,19 +92,10 @@ Return JSON with your assessment:
             result = json.loads(response_clean)
             result['agent_name'] = self.name
             
-            # CRITICAL OVERRIDE: Force correct scores for single location
-            unique_locs = velocity.get('unique_locations', 0)
-            if unique_locs <= 1:
-                result['score'] = 10
-                result['confidence'] = 90
-                result['analysis'] = "Single location - no geographic anomaly detected"
-                result['key_findings'] = ["Transaction from single location - normal"]
-                result['geographic_indicators'] = {
-                    'location_impossibility': False,
-                    'travel_time_violation': False,
-                    'vpn_proxy_suspected': False,
-                    'location_hopping': False
-                }
+            # CRITICAL OVERRIDES: REMOVED to FORCE OLLAMA
+            # Check for Shipping vs Billing Mismatch and Single Location overrides removed.
+            
+
             
             return result
             

@@ -247,6 +247,13 @@ class StreamingContextStore:
         cutoff_time = current_time - self.velocity_window
         transactions = self.customer_transactions[customer_id]
         
+        # Only clean if we have transactions
+        if not transactions:
+            return
+            
+        # Debug: Print cleaning info
+        # print(f"Cleaning for {customer_id}: Cutoff {cutoff_time}, First Tx {transactions[0]['timestamp']}")
+        
         while transactions and transactions[0]['timestamp'] < cutoff_time:
             transactions.popleft()
     

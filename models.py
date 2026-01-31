@@ -19,6 +19,14 @@ class Transaction:
     merchant_category: str
     location: str
     payment_method: str
+    shipping_city: Optional[str] = None
+    billing_city: Optional[str] = None
+    ip_risk_score: Optional[float] = 0.0
+    account_age_days: Optional[int] = 0
+    is_high_risk_user: Optional[bool] = False
+    velocity_1h: Optional[int] = 0
+    is_odd_hour: Optional[bool] = False
+    avg_item_price: Optional[float] = 0.0
     
     def to_json(self) -> str:
         """Convert transaction to JSON string"""

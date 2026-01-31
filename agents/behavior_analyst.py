@@ -42,10 +42,17 @@ class BehaviorAnalystAgent(BaseAgent):
         profile = streaming_context.get('profile', {})
         
         # Get context data
+        # Get context data
         tx_count = velocity.get('transaction_count', 0)
-        avg_amount = profile.get('avg_amount', 0)
+        # Use baseline which has normalized avg_amount, or fallback to profile
+        baseline = streaming_context.get('baseline', {})
+        avg_amount = baseline.get('avg_amount', 0)
+        if avg_amount == 0 and profile:
+            avg_amount = profile.get('average_transaction_amount', 0)
         
         # SIMPLE PROMPT FOR SMALL MODEL
+        transaction_history = context.get('transaction_history', 'No history available') if context else 'No history available'
+        
         prompt = f"""You are a fraud detection agent analyzing transaction velocity.
 
 TRANSACTION:
@@ -53,18 +60,21 @@ Amount: INR {transaction['amount']:,.2f}
 Merchant: {transaction['merchant_name']} ({transaction['merchant_category']})
 
 VELOCITY DATA:
-- Transactions in last 5 min: {tx_count}
+- Transactions in history window: {tx_count}
 - Customer's average amount: INR {avg_amount:.2f}
+
+{transaction_history}
 
 CONTEXT ANALYSIS:
 - This is transaction #{tx_count} in the current window
 - Customer baseline: {avg_amount:.2f} INR average
 
 RULES:
-1. If transactions = 0 or 1: Return score 10-15 (insufficient data)
-2. If transactions = 2-5: Return score 20-35 (low velocity, normal)
-3. If transactions = 6-10: Return score 40-60 (moderate velocity, watch)
-4. If transactions > 10: Return score 70-90 (high velocity, suspicious)
+1. If transactions <= 2: Return score 10 (normal behavior)
+2. If transactions 3-10: Return score 30-50 (moderate velocity)
+3. If transactions > 10: Return score 80+ (high velocity)
+4. DO NOT INVENT DATA. Use exactly {tx_count} transactions.
+5. ANALYZE THE PATTERN: Look at the transaction history above for progressive amounts or suspicious patterns.
 
 Return JSON:
 {{
@@ -102,13 +112,6 @@ Return JSON:
             result = json.loads(response_clean)
             result['agent_name'] = self.name
             
-            # Cap score for first transaction
-            if avg_amount == 0:
-                result['score'] = min(result.get('score', 15), 20)
-                result['analysis'] = "First transaction for customer - establishing baseline"
-            
-            return result
-            
         except (json.JSONDecodeError, AttributeError) as e:
             # If parsing fails, extract scores from text
             print(f"  {Fore.YELLOW}Note: Parsing response as text (AI didn't return JSON){Style.RESET_ALL}")
@@ -121,7 +124,7 @@ Return JSON:
             score = int(score_match.group(1)) if score_match else 50
             confidence = int(confidence_match.group(1)) if confidence_match else 70
             
-            return {
+            result = {
                 'agent_name': self.name,
                 'score': score,
                 'confidence': confidence,
@@ -134,3 +137,16 @@ Return JSON:
                     'bot_like_pattern': 'bot' in response.lower() or 'script' in response.lower()
                 }
             }
+
+
+
+        # Cap score for first transaction
+        if avg_amount == 0:
+            result['score'] = min(result.get('score', 15), 20)
+            result['analysis'] = "First transaction for customer - establishing baseline"
+        
+        # Ensure key_findings exists and is valid
+        if 'key_findings' not in result or not isinstance(result['key_findings'], list) or not result['key_findings']:
+            result['key_findings'] = [result.get('analysis', 'Risk assessment based on behavior analysis')]
+            
+        return result

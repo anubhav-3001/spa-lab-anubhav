@@ -5,7 +5,7 @@ Uses KTable-backed velocity windows for rapid-fire attack detection
 import asyncio
 import json
 from datetime import datetime
-from typing import Dict, List
+from typing import Dict, List, Tuple
 from colorama import Fore, Style, init
 from agents.behavior_analyst import BehaviorAnalystAgent
 from agents.pattern_detector_v2 import PatternDetectorV2Agent
@@ -50,17 +50,24 @@ class ProductionAgentCoordinator:
     
     def __init__(self):
         """Initialize all 5 specialized agents and KTable-backed streaming context"""
+        # print("DEBUG: Initializing BehaviorAnalystAgent...")
         self.behavior_analyst = BehaviorAnalystAgent()
+        # print("DEBUG: Initializing PatternDetectorV2Agent...")
         self.pattern_detector = PatternDetectorV2Agent()
+        # print("DEBUG: Initializing GeographicAnalystAgent...")
         self.geographic_analyst = GeographicAnalystAgent()
+        # print("DEBUG: Initializing RiskAssessorAgent...")
         self.risk_assessor = RiskAssessorAgent()
+        # print("DEBUG: Initializing TemporalAnalystAgent...")
         self.temporal_analyst = TemporalAnalystAgent()
         
         # Use KTable-backed context if available (matches architecture diagram)
         if USE_KTABLE:
+            # print("DEBUG: Initializing StreamingContextWithKTable...")
             self.context_store = StreamingContextWithKTable(state_dir='./ktable_state')
             print("📊 KTable State Store: ./ktable_state")
         else:
+            # print("DEBUG: Initializing In-Memory Context...")
             from streaming_context import StreamingContextStore
             self.context_store = StreamingContextStore(velocity_window_minutes=5)
         
@@ -77,7 +84,7 @@ class ProductionAgentCoordinator:
         print("   └─ Rapid-fire Detection: >15 txns OR >3 txn/min")
         print("=" * 60)
     
-    def analyze_transaction(self, transaction: Transaction) -> tuple[FraudDecision, float]:
+    def analyze_transaction(self, transaction: Transaction) -> Tuple[FraudDecision, float]:
         """
         Analyze a transaction using all 5 agents with streaming context
         
@@ -88,16 +95,36 @@ class ProductionAgentCoordinator:
         # Convert to dict if needed
         tx_dict = transaction.to_dict() if hasattr(transaction, 'to_dict') else transaction
         
-        # Get streaming context
+        # Add transaction to context store FIRST (so velocity includes it)
+        self.context_store.add_transaction(tx_dict)
+        
+        # Get streaming context (now includes the current transaction)
         streaming_context = self.context_store.get_streaming_context(
             tx_dict['customer_id'],
             tx_dict
         )
         
-        # Add transaction to context store
-        self.context_store.add_transaction(tx_dict)
+        # INJECT DATASET CONTEXT if available (Pre-computed fields)
+        if hasattr(transaction, 'velocity_1h') and transaction.velocity_1h is not None:
+            # ONLY use API score for context, do NOT override calculated transaction count
+            # streaming_context['velocity']['transaction_count'] = transaction.velocity_1h
+            streaming_context['velocity']['velocity_api_score'] = transaction.velocity_1h  # Approx txn/hour
         
-        # Print analysis header
+        if hasattr(transaction, 'is_high_risk_user') and transaction.is_high_risk_user:
+            streaming_context['baseline']['risk_level'] = 'HIGH'
+            
+        if hasattr(transaction, 'avg_item_price') and transaction.avg_item_price > 0:
+            # Only use avg item price as proxy IF baseline average is missing (0)
+            if streaming_context['baseline'].get('avg_amount', 0) == 0:
+                streaming_context['baseline']['avg_amount'] = transaction.avg_item_price
+        
+        # Calculate deviation based on whatever is set as the baseline (Profile Avg OR Item Price)
+        current_avg = streaming_context['baseline'].get('avg_amount', 0)
+        if current_avg > 0:
+            deviation = ((transaction.amount - current_avg) / current_avg) * 100
+            streaming_context['anomalies']['amount_deviation_pct'] = round(deviation, 1)
+        
+        # Print analysis header (AFTER injection so proper values are shown)
         self._print_header(transaction, streaming_context)
         
         print(f"{Fore.MAGENTA}📊 PHASE 1: Parallel 5-Agent Analysis{Style.RESET_ALL}\n")
@@ -158,9 +185,26 @@ class ProductionAgentCoordinator:
         except:
             fraud_context = "[]"
 
+        # Format transaction history for agents
+        velocity = streaming_context.get('velocity', {})
+        recent_txns = velocity.get('recent_transactions', [])
+        
+        if recent_txns:
+            history_summary = "Recent Transaction History:\n"
+            for idx, txn in enumerate(recent_txns, 1):
+                history_summary += f"  {idx}. ₹{txn['amount']:,.2f} at {txn['merchant']} ({txn['category']}) - {txn['timestamp'][:16]}\n"
+        else:
+            history_summary = "No recent transaction history available."
+        
+        # DEBUG: Show what agents will see
+        # print(f"\n{Fore.CYAN}[DEBUG] Agents will see:{Style.RESET_ALL}")
+        # print(f"{Fore.CYAN}  - Velocity tx_count: {velocity.get('transaction_count', 0)}{Style.RESET_ALL}")
+        # print(f"{Fore.CYAN}  - Recent txns: {len(recent_txns)}{Style.RESET_ALL}")
+
         context = {
             'streaming_context': streaming_context,
-            'fraud_patterns': fraud_context
+            'fraud_patterns': fraud_context,
+            'transaction_history': history_summary
         }
         
         agents = [
@@ -198,17 +242,14 @@ class ProductionAgentCoordinator:
                 analysis_text = analysis.get('analysis', '')
                 # Ensure it's a string and handle safely
                 if analysis_text and isinstance(analysis_text, str):
-                    finding_text = str(analysis_text)[:100].replace('\n', ' ')
+                    finding_text = str(analysis_text)[:200].replace('\n', ' ')
                 else:
                     finding_text = ""
                 
             if finding_text:
-                # Clean up text and truncate reasonably if too long for summary
+                # Clean up text but DO NOT TRUNCATE
                 clean_text = finding_text.replace('\n', ' ').strip()
-                if len(clean_text) > 100:
-                    print(f"  Finding: {clean_text[:97]}...")
-                else:
-                    print(f"  Finding: {clean_text}")
+                print(f"  Finding: {clean_text}")
             print()
         
         # Print detailed analysis table
@@ -334,25 +375,25 @@ class ProductionAgentCoordinator:
         velocity = streaming_context.get('velocity', {})
         baseline = streaming_context.get('baseline', {})
         
-        prompt = f"""You are the Lead Fraud Investigator synthesizing all agent findings.
+        prompt = f"""You are the Lead Fraud Investigator. Your job is to SYNTHESIZE existing agent findings, NOT invent new risks.
 
 STREAMING CONTEXT:
-- Velocity: {velocity.get('transaction_count', 0)} transactions in {velocity.get('time_span_minutes', 0):.1f} minutes
+- Velocity: {velocity.get('transaction_count', 0)} transactions (Last 5 mins)
 - Customer Avg: INR {baseline.get('avg_amount', 0):,.2f}
 - Risk Level: {baseline.get('risk_level', 'LOW')}
 
 TRANSACTION:
 - Amount: INR {tx_dict.get('amount', 0):,.2f}
 - Merchant: {tx_dict.get('merchant_name', 'Unknown')}
-- Location: {tx_dict.get('location', 'Unknown')}
 
-AGENT FINDINGS:
+AGENT FINDINGS (TRUST THESE):
 {chr(10).join(findings_summary)}
 
-Your task:
-1. How does streaming context enhance this decision?
-2. What is the overall fraud risk with streaming intelligence?
-3. What are the key factors from AI + streaming data?
+RULES:
+1. DO NOT invent new risks. Rely ONLY on the Agent Findings above.
+2. If most agents say LOW risk (scores < 40), you MUST output a LOW score (< 40).
+3. If agents disagree, take the average of their scores.
+4. "Groceries" and "Food" are generally SAFE categories.
 
 You MUST respond in this exact JSON format:
 {{
@@ -477,7 +518,13 @@ You MUST respond in this exact JSON format:
             else:
                 print(f"  Velocity: {velocity.get('transaction_count')} transactions in {velocity.get('time_span_minutes', 0):.1f} minutes")
             
-            print(f"  Customer Baseline: INR {profile.get('avg_amount', 0):.2f} average")
+            # Safe profile access
+            profile_safe = profile if profile else {}
+            # Also try baseline in context if profile is empty
+            baseline = streaming_context.get('baseline', {})
+            avg = baseline.get('avg_amount') or profile_safe.get('avg_amount', 0)
+            
+            print(f"  Customer Baseline: INR {avg:.2f} average")
             
             if anomalies.get('amount_deviation_pct', 0) > 100:
                 print(f"{Fore.YELLOW}  Amount Deviation: {anomalies.get('amount_deviation_pct', 0):.0f}% (unusual){Style.RESET_ALL}")
@@ -547,7 +594,8 @@ You MUST respond in this exact JSON format:
         
         # === AMOUNT DEVIATION BONUS (matches Java: profile.isAmountUnusual) ===
         amt_deviation = anomalies.get('amount_deviation_pct', 0)
-        profile_avg = streaming_context.get('profile', {}).get('avg_amount', 0)
+        profile = streaming_context.get('profile')
+        profile_avg = profile.get('avg_amount', 0) if profile else 0
         if amt_deviation > 500 and profile_avg > 0:
             bonus += 20  # +0.20 in Java
             reasons.append(f"Extreme amount spike ({amt_deviation:.0f}% deviation)")
@@ -649,8 +697,21 @@ You MUST respond in this exact JSON format:
         for insight in agent_insights:
             reasoning += f"{insight.get('agent_name', 'Unknown')}: {insight.get('score', 50)}% risk\n"
             key_findings = insight.get('key_findings', [])
+            # Safe access - key_findings could be list, dict, or empty
             if key_findings:
-                reasoning += f"  - {key_findings[0]}\n"
+                try:
+                    if isinstance(key_findings, list) and len(key_findings) > 0:
+                        finding = key_findings[0]
+                        # Handle if finding itself is a dict
+                        if isinstance(finding, dict):
+                            finding = str(list(finding.values())[0]) if finding else "Analysis complete"
+                        reasoning += f"  - {finding}\n"
+                    elif isinstance(key_findings, dict):
+                        # If it's a dict, get first value
+                        first_val = list(key_findings.values())[0] if key_findings else "Analysis complete"
+                        reasoning += f"  - {first_val}\n"
+                except (KeyError, IndexError, TypeError):
+                    pass  # Skip if we can't extract finding
         
         reasoning += f"\nStreaming Context:\n"
         reasoning += f"- Velocity: {velocity.get('transaction_count', 0)} txns in {velocity.get('time_span_minutes', 0):.1f}min\n"
@@ -774,24 +835,14 @@ You MUST respond in this exact JSON format:
         # Check for geographic analysis
         for insight in agent_insights:
             if insight.get('agent_name') == 'GeographicAnalyst':
-                if insight.get('geographic_indicators', {}).get('location_impossibility'):
-                    sources.append("Geographic impossibility detected")
+                if insight.get('geo_indicators', {}).get('location_mismatch'):
+                    sources.append("Geographic location mismatch")
+                if insight.get('geo_indicators', {}).get('impossible_travel'):
+                    sources.append("Impossible travel detected")
         
-        # Check for temporal analysis
-        for insight in agent_insights:
-            if insight.get('agent_name') == 'TemporalAnalyst':
-                if insight.get('temporal_indicators', {}).get('scripted_behavior'):
-                    sources.append("Scripted/automated behavior")
-        
-        # Always include these
-        sources.append("5-agent weighted consensus")
-        sources.append("Streaming context intelligence")
-        
-        for source in sources:
-            print(f"  • {source}")
-        
-        print(f"{Fore.YELLOW}{'='*100}{Style.RESET_ALL}\n")
-    
-    def get_context_statistics(self) -> Dict:
-        """Get streaming context statistics"""
-        return self.context_store.get_statistics()
+        if sources:
+            for source in sources:
+                print(f"  • {source}")
+        else:
+            print("  • Multi-agent consensus")
+        print()

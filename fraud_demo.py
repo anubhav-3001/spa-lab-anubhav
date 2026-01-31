@@ -389,6 +389,13 @@ class InteractiveFraudDemo:
                 
                 # Execute transactions with realistic timing
                 import time
+                
+                # Check strategy for velocity reduction
+                delay_min, delay_max = 0.3, 0.8
+                if "reduce transaction velocity" in strategy.lower() or "slow down" in strategy.lower():
+                    delay_min, delay_max = 2.0, 5.0
+                    print(f"{Fore.MAGENTA}  Creating longer delays to evade velocity detection...{Style.RESET_ALL}")
+                
                 for i, amount in enumerate(amounts, 1):
                     merchant = random.choice(merchants)
                     category = random.choice(categories)
@@ -410,8 +417,8 @@ class InteractiveFraudDemo:
                     
                     print(f"  Tx {i}/{num_txns}: ₹{amount:,.2f} at {merchant} ({category}) [{tx.timestamp[11:19]}]")
                     
-                    # Small delay for temporal analysis (0.3-0.8 seconds)
-                    time.sleep(random.uniform(0.3, 0.8))
+                    # Apply calculated delay
+                    time.sleep(random.uniform(delay_min, delay_max))
                     
                     # Analyze only the final transaction with full context
                     if i == num_txns:

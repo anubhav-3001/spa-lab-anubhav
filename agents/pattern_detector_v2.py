@@ -43,6 +43,8 @@ class PatternDetectorV2Agent(BaseAgent):
         unique_merchants = velocity.get('unique_merchants', 0)
         
         # INTELLIGENT PROMPT
+        transaction_history = context.get('transaction_history', 'No history available') if context else 'No history available'
+        
         prompt = f"""You are detecting fraud patterns in transactions.
 
 TRANSACTION:
@@ -54,6 +56,8 @@ PATTERN CONTEXT:
 - Unique merchants: {unique_merchants}
 - Average amount in window: INR {velocity.get('avg_amount', 0):.2f}
 
+{transaction_history}
+
 ANALYSIS:
 Evaluate if this shows fraud patterns:
 - Card testing: Multiple small transactions to test if card works
@@ -64,6 +68,7 @@ Consider:
 - {tx_count} transactions suggests {"high velocity pattern" if tx_count > 10 else "normal activity" if tx_count > 1 else "insufficient data"}
 - {unique_merchants} merchants suggests {"merchant hopping" if unique_merchants > 3 else "normal"}
 - Amount {transaction['amount']:.2f} is {"small (card testing?)" if transaction['amount'] < 100 else "normal"}
+- LOOK AT HISTORY ABOVE: Check if amounts are progressively increasing (fraud pattern)
 
 Return JSON with your risk assessment (0-100):
 {{
@@ -92,19 +97,9 @@ Return JSON with your risk assessment (0-100):
             result = json.loads(response_clean)
             result['agent_name'] = self.name
             
-            # CRITICAL OVERRIDE: Force correct scores for zero-context scenarios
-            tx_count = velocity.get('transaction_count', 0)
-            if tx_count <= 1:
-                result['score'] = 10
-                result['confidence'] = 80
-                result['analysis'] = "Insufficient data - single transaction, no pattern possible"
-                result['key_findings'] = ["Single transaction - no pattern detection possible"]
-                result['pattern_indicators'] = {
-                    'card_testing': False,
-                    'progressive_amounts': False,
-                    'attack_signature_match': False,
-                    'coordinated_attack': False
-                }
+            # CRITICAL OVERRIDE: REMOVED to FORCE OLLAMA
+            # tx_count = velocity.get('transaction_count', 0)
+            # if tx_count <= 1: ... (Removed)
             
             return result
             

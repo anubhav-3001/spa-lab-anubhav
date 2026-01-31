@@ -2335,5 +2335,1455 @@
       "timestamp": "2025-12-21T23:11:07.969512"
     },
     "stored_at": "2025-12-21T23:11:07.988085"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 52.63157894736842,
+    "decision": "REVIEW",
+    "risk_analyst_score": 50,
+    "pattern_detective_score": 50,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 50% risk\n  - Error: Ollama returned status 404\nPatternDetector: 50% risk\n  - Unable to parse structured response\nGeographicAnalyst: 50% risk\n  - Unable to parse structured response\nRiskAssessor: 50% risk\n  - Unable to parse structured response\nTemporalAnalyst: 50% risk\n  - Unable to parse structured response\n\nStreaming Context:\n- Velocity: 1 txns in 0.0min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T01:08:55.397927",
+        "analysis": {
+          "agent_name": "BehaviorAnalyst",
+          "score": 50,
+          "confidence": 70,
+          "analysis": "Error: Ollama returned status 404",
+          "key_findings": [
+            "Error: Ollama returned status 404"
+          ],
+          "velocity_indicators": {
+            "high_velocity": false,
+            "automated_behavior": false,
+            "rapid_fire_attack": false,
+            "bot_like_pattern": false
+          }
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T01:08:57.470289",
+        "analysis": {
+          "agent_name": "PatternDetector",
+          "score": 50,
+          "confidence": 30,
+          "analysis": "Error: Ollama returned status 404",
+          "key_findings": [
+            "Unable to parse structured response"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": false,
+            "attack_signature_match": false,
+            "coordinated_attack": false
+          }
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T01:08:59.500906",
+        "analysis": {
+          "agent_name": "GeographicAnalyst",
+          "score": 50,
+          "confidence": 30,
+          "analysis": "Error: Ollama returned status 404",
+          "key_findings": [
+            "Unable to parse structured response"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          }
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T01:09:01.554558",
+        "analysis": {
+          "agent_name": "RiskAssessor",
+          "score": 50,
+          "confidence": 30,
+          "analysis": "Error: Ollama returned status 404",
+          "key_findings": [
+            "Unable to parse structured response"
+          ],
+          "financial_indicators": {
+            "amount_spike": false,
+            "high_merchant_risk": false,
+            "unusual_payment_method": false,
+            "progressive_testing": false
+          }
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T01:09:03.619163",
+        "analysis": {
+          "agent_name": "TemporalAnalyst",
+          "score": 50,
+          "confidence": 30,
+          "analysis": "Error: Ollama returned status 404",
+          "key_findings": [
+            "Unable to parse structured response"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": false,
+            "regular_intervals": false,
+            "unusual_hours": false,
+            "high_frequency": false
+          }
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T01:09:03.640861",
+    "routing": {
+      "topic": "human-review",
+      "reason": "UNCERTAIN \u2192 HUMAN REVIEW",
+      "action": "Flagged for manual investigation",
+      "confidence": 58.0,
+      "timestamp": "2025-12-22T01:09:03.640861"
+    },
+    "stored_at": "2025-12-22T01:09:03.659431"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 13.357558139534884,
+    "decision": "APPROVED",
+    "risk_analyst_score": 15,
+    "pattern_detective_score": 10,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 20% risk\n  - customer average is INR 0.00\nPatternDetector: 10% risk\n  - Single transaction - no pattern detection possible\nGeographicAnalyst: 10% risk\n  - Transaction from single location - normal\nRiskAssessor: 15% risk\n  - First transaction for customer\nTemporalAnalyst: 10% risk\n  - Insufficient data for temporal analysis\n\nStreaming Context:\n- Velocity: 1 txns in 0.0min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T01:14:22.895990",
+        "analysis": {
+          "score": 20,
+          "confidence": 90,
+          "analysis": "First transaction for customer - establishing baseline",
+          "key_findings": [
+            "customer average is INR 0.00"
+          ],
+          "velocity_indicators": {
+            "high_velocity": true,
+            "automated_behavior": false,
+            "rapid_fire_attack": false,
+            "bot_like_pattern": false
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T01:14:41.754286",
+        "analysis": {
+          "score": 10,
+          "confidence": 80,
+          "analysis": "Insufficient data - single transaction, no pattern possible",
+          "key_findings": [
+            "Single transaction - no pattern detection possible"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": false,
+            "attack_signature_match": false,
+            "coordinated_attack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T01:14:55.900949",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - no geographic anomaly detected",
+          "key_findings": [
+            "Transaction from single location - normal"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T01:15:10.554773",
+        "analysis": {
+          "score": 15,
+          "confidence": 85,
+          "analysis": "First transaction - establishing baseline",
+          "financial_indicators": {
+            "high_merchant_risk": false,
+            "unusual_payment_method": false,
+            "progressive_testing": false
+          },
+          "key_findings": [
+            "First transaction for customer"
+          ],
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T01:15:27.449446",
+        "analysis": {
+          "score": 10,
+          "confidence": 85,
+          "analysis": "Single transaction - no timing pattern detected",
+          "key_findings": [
+            "Insufficient data for temporal analysis"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": false,
+            "regular_intervals": false,
+            "unusual_hours": false,
+            "high_frequency": false
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T01:15:27.477154",
+    "routing": {
+      "topic": "approved-transactions",
+      "reason": "LOW RISK \u2192 AUTO-APPROVE",
+      "action": "Transaction approved automatically",
+      "confidence": 100,
+      "timestamp": "2025-12-22T01:15:27.477154"
+    },
+    "stored_at": "2025-12-22T01:15:27.515476"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 13.357558139534884,
+    "decision": "APPROVED",
+    "risk_analyst_score": 15,
+    "pattern_detective_score": 10,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 20% risk\n  - transactions > 10\nPatternDetector: 10% risk\n  - Single transaction - no pattern detection possible\nGeographicAnalyst: 10% risk\n  - Transaction from single location - normal\nRiskAssessor: 15% risk\n  - First transaction for customer\nTemporalAnalyst: 10% risk\n  - Insufficient data for temporal analysis\n\nStreaming Context:\n- Velocity: 1 txns in 0.0min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T01:17:09.699980",
+        "analysis": {
+          "score": 20,
+          "confidence": 90,
+          "analysis": "First transaction for customer - establishing baseline",
+          "key_findings": [
+            "transactions > 10"
+          ],
+          "velocity_indicators": {
+            "high_velocity": true,
+            "rapid_fire_attack": true,
+            "automated_behavior": true,
+            "bot_like_pattern": true
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T01:17:24.634007",
+        "analysis": {
+          "score": 10,
+          "confidence": 80,
+          "analysis": "Insufficient data - single transaction, no pattern possible",
+          "key_findings": [
+            "Single transaction - no pattern detection possible"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": false,
+            "attack_signature_match": false,
+            "coordinated_attack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T01:17:39.652639",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - no geographic anomaly detected",
+          "key_findings": [
+            "Transaction from single location - normal"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T01:17:55.582265",
+        "analysis": {
+          "score": 15,
+          "confidence": 85,
+          "analysis": "First transaction - establishing baseline",
+          "financial_indicators": {
+            "amount_spike": false,
+            "high_merchant_risk": false,
+            "unusual_payment_method": false,
+            "progressive_testing": false
+          },
+          "key_findings": [
+            "First transaction for customer"
+          ],
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T01:18:08.621547",
+        "analysis": {
+          "score": 10,
+          "confidence": 85,
+          "analysis": "Single transaction - no timing pattern detected",
+          "key_findings": [
+            "Insufficient data for temporal analysis"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": false,
+            "regular_intervals": false,
+            "unusual_hours": false,
+            "high_frequency": false
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T01:18:08.637805",
+    "routing": {
+      "topic": "approved-transactions",
+      "reason": "LOW RISK \u2192 AUTO-APPROVE",
+      "action": "Transaction approved automatically",
+      "confidence": 100,
+      "timestamp": "2025-12-22T01:18:08.637805"
+    },
+    "stored_at": "2025-12-22T01:18:08.655297"
+  },
+  {
+    "transaction_id": "VELOCITY_FINAL",
+    "final_score": 97.30143229166667,
+    "decision": "FRAUD DETECTED",
+    "risk_analyst_score": 15,
+    "pattern_detective_score": 85,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 20% risk\n  - transactions = 12\nPatternDetector: 85% risk\n  - merchant hopping\nGeographicAnalyst: 10% risk\n  - Transaction from single location - normal\nRiskAssessor: 15% risk\n  - First transaction for customer\nTemporalAnalyst: 65% risk\n  - 6.55 txn/min (high velocity), regular interval timing, irregular transaction timing\nPatternDetector-collaboration: 95% risk\nTemporalAnalyst-collaboration: 95% risk\nBehaviorAnalyst-collaboration: 85.0% risk\nRiskAssessor-collaboration: 65% risk\nStreamingIntelligenceConsensus: 95%% risk\n\nStreaming Context:\n- Velocity: 12 txns in 1.8min\n- Streaming Bonus: +20 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T01:19:07.246775",
+        "analysis": {
+          "score": 20,
+          "confidence": 85,
+          "analysis": "First transaction for customer - establishing baseline",
+          "key_findings": [
+            "transactions = 12",
+            "customer baseline = 0.00"
+          ],
+          "velocity_indicators": {
+            "high_velocity": false,
+            "automated_behavior": false,
+            "rapid_fire_attack": false,
+            "bot_like_pattern": true
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T01:19:22.259298",
+        "analysis": {
+          "score": 85,
+          "confidence": 70,
+          "analysis": "The analysis evaluates the transaction against potential fraud patterns. The high number of transactions (12) and unique merchants suggests merchant hopping, which could indicate a trend rather than an anomaly. However, the amount is quite high for such a window size, and the lack of specific card testing patterns makes it difficult to confirm if this is fraudulent activity.",
+          "key_findings": [
+            "merchant hopping",
+            "high transaction count"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": true,
+            "attack_signature_match": false,
+            "coordinated_attack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T01:19:36.829043",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - no geographic anomaly detected",
+          "key_findings": [
+            "Transaction from single location - normal"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T01:19:52.305732",
+        "analysis": {
+          "score": 15,
+          "confidence": 85,
+          "analysis": "First transaction - establishing baseline",
+          "key_findings": [
+            "First transaction for customer"
+          ],
+          "financial_indicators": {
+            "amount_spike": false,
+            "high_merchant_risk": false,
+            "unusual_payment_method": false,
+            "progressive_testing": false
+          },
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T01:20:11.333975",
+        "analysis": {
+          "score": 65,
+          "confidence": 68,
+          "analysis": "The velocity of 6.55 transactions per minute is significantly higher than the typical human behavior level and suggests a possibility of automated or bot activity. The regular intervals between transactions indicate that these transactions are likely executed by a scripted system rather than individual humans. The irregular timing further supports this conclusion as it suggests variability not typically expected from a human operation.",
+          "key_findings": [
+            "6.55 txn/min (high velocity), regular interval timing, irregular transaction timing"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": true,
+            "regular_intervals": true,
+            "unusual_hours": false,
+            "high_frequency": true
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T01:21:34.087751",
+    "routing": {
+      "topic": "fraud-alerts",
+      "reason": "HIGH-CONFIDENCE FRAUD \u2192 AUTO-BLOCK",
+      "action": "Immediate block, no human review needed",
+      "confidence": 76.8,
+      "timestamp": "2025-12-22T01:21:34.087751"
+    },
+    "stored_at": "2025-12-22T01:21:34.125415"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 57.560606060606055,
+    "decision": "REVIEW",
+    "risk_analyst_score": 15,
+    "pattern_detective_score": 30,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 40% risk\n  - transactions are 2-10 in the current window\nPatternDetector: 30% risk\n  - unique_merchant\nGeographicAnalyst: 10% risk\n  - Transaction from single location - normal\nRiskAssessor: 15% risk\n  - First transaction for customer\nTemporalAnalyst: 70% risk\n  - high_frequency\nBehaviorAnalyst-collaboration: 95% risk\nRiskAssessor-collaboration: 85% risk\nStreamingIntelligenceConsensus: 75% risk\n\nStreaming Context:\n- Velocity: 2 txns in 1.2min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T01:33:13.623251",
+        "analysis": {
+          "score": 40,
+          "confidence": 90,
+          "analysis": "The velocity indicates a low to moderate transaction pattern with increasing customer activity. The two recent transactions suggest possible bot-like behavior or automated patterns.",
+          "key_findings": [
+            "transactions are 2-10 in the current window",
+            "customer average is consistent"
+          ],
+          "velocity_indicators": {
+            "high_velocity": false,
+            "automated_behavior": true,
+            "rapid_fire_attack": false,
+            "bot_like_pattern": true
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T01:33:30.889717",
+        "analysis": {
+          "score": 30,
+          "confidence": 50,
+          "analysis": "This transaction is a single amount of INR 500.00 from a local grocery store with one merchant. There's no information about card testing, progressive amounts, or merchant hopping in the context provided, so these patterns are not present here. The average and number of transactions are normal for this size, but without more context on how this fits into known fraud patterns, it's unclear if this indicates any risk.",
+          "key_findings": [
+            "unique_merchant",
+            "amount",
+            "total_amount"
+          ],
+          "pattern_indicators": {
+            "cardTesting": false,
+            "progressiveAmounts": true,
+            "attackSignatureMatch": false,
+            "coordinatedAttack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T01:33:48.023287",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - no geographic anomaly detected",
+          "key_findings": [
+            "Transaction from single location - normal"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T01:33:57.675495",
+        "analysis": {
+          "score": 15,
+          "confidence": 85,
+          "analysis": "First transaction - establishing baseline",
+          "agent_name": "RiskAssessor",
+          "key_findings": [
+            "First transaction for customer"
+          ]
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T01:34:12.639226",
+        "analysis": {
+          "score": 70,
+          "confidence": 95,
+          "analysis": "The velocity is significantly higher than typical human behavior levels of less than one transaction per minute and the intervals between transactions are not irregular but regular. While the high velocity suggests automated or bot-based behavior, the fact that there were only two transactions in one minute indicates a lower frequency relative to expected, though this may be due to varying conditions or a small sample size.",
+          "key_findings": [
+            "high_frequency",
+            "regular_intervals"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": true,
+            "regular_intervals": true,
+            "unusual_hours": false,
+            "high_frequency": true
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T01:34:59.567016",
+    "routing": {
+      "topic": "human-review",
+      "reason": "UNCERTAIN \u2192 HUMAN REVIEW",
+      "action": "Flagged for manual investigation",
+      "confidence": 82.5,
+      "timestamp": "2025-12-22T01:34:59.567016"
+    },
+    "stored_at": "2025-12-22T01:34:59.794060"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 57.86477987421384,
+    "decision": "REVIEW",
+    "risk_analyst_score": 15,
+    "pattern_detective_score": 40,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 60% risk\nPatternDetector: 40% risk\n  - unique merchant\nGeographicAnalyst: 10% risk\n  - Transaction from single location - normal\nRiskAssessor: 15% risk\n  - First transaction for customer\nTemporalAnalyst: 85% risk\n  - 3 transactions in 2.5 minutes\nBehaviorAnalyst-collaboration: 85% risk\nRiskAssessor-collaboration: 85.0% risk\nStreamingIntelligenceConsensus: 25% risk\n\nStreaming Context:\n- Velocity: 3 txns in 2.5min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T01:35:29.327448",
+        "analysis": {
+          "score": 60,
+          "confidence": "low",
+          "analysis": "The transaction has only two recent transactions in the last five minutes and a high average amount relative to the customer's baseline. This combination suggests moderate velocity. However, it may indicate slow processing or a pattern that could be suspicious.",
+          "velocity_indicators": {
+            "high_velocity": false,
+            "automated_behavior": true,
+            "rapid_fire_attack": true,
+            "bot_like_pattern": true
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T01:35:42.333377",
+        "analysis": {
+          "score": 40,
+          "confidence": 75,
+          "analysis": "The pattern context suggests that there's one unique merchant and multiple small transactions. The transaction amount is normal, and with only three transactions, it doesn't indicate fraudulent activity.",
+          "key_findings": [
+            "unique merchant",
+            "one transaction"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": true,
+            "attack_signature_match": false,
+            "coordinated_attack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T01:35:55.532847",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - no geographic anomaly detected",
+          "key_findings": [
+            "Transaction from single location - normal"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T01:36:12.777119",
+        "analysis": {
+          "score": 15,
+          "confidence": 85,
+          "analysis": "First transaction - establishing baseline",
+          "financial_indicators": {
+            "amount_spike": true
+          },
+          "key_findings": [
+            "First transaction for customer"
+          ],
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T01:36:25.633217",
+        "analysis": {
+          "score": 85,
+          "confidence": 76,
+          "analysis": "The velocity of 1.21 transactions per minute suggests borderline automated behavior but the current transaction volume and timing patterns indicate a possibility of scripted activity.",
+          "key_findings": [
+            "3 transactions in 2.5 minutes",
+            "Regular intervals suggest scripted behavior"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": true,
+            "regular_intervals": true,
+            "unusual_hours": false,
+            "high_frequency": true
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T01:37:07.985302",
+    "routing": {
+      "topic": "human-review",
+      "reason": "UNCERTAIN \u2192 HUMAN REVIEW",
+      "action": "Flagged for manual investigation",
+      "confidence": 79.5,
+      "timestamp": "2025-12-22T01:37:07.985302"
+    },
+    "stored_at": "2025-12-22T01:37:08.003026"
+  },
+  {
+    "transaction_id": "VELOCITY_FINAL",
+    "final_score": 100,
+    "decision": "FRAUD DETECTED",
+    "risk_analyst_score": 50,
+    "pattern_detective_score": 75,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 70% risk\nPatternDetector: 75% risk\n  - multiple merchants\nGeographicAnalyst: 85% risk\n  - 2 different locations within 4.5 minutes\nRiskAssessor: 50% risk\nTemporalAnalyst: 85% risk\n  - 25 transactions in 4.5 minutes\nPatternDetector-collaboration: 95% risk\nTemporalAnalyst-collaboration: 95% risk\nBehaviorAnalyst-collaboration: 85% risk\nRiskAssessor-collaboration: 85.0% risk\nStreamingIntelligenceConsensus: 85% risk\n\nStreaming Context:\n- Velocity: 25 txns in 4.5min\n- Streaming Bonus: +30 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T01:44:54.606860",
+        "analysis": {
+          "score": 70,
+          "confidence": 98,
+          "analysis": "The customer is making a transaction amount of INR 2,500.00 and there have been transactions in the last five minutes totaling 25. The average transaction per customer is INR 200. So this suggests a high velocity. However, since more than ten transactions are present, it is flagged as suspicious.",
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T01:45:08.385750",
+        "analysis": {
+          "score": 75,
+          "confidence": 80,
+          "analysis": "The transaction has a high volume of transactions and multiple merchants, which suggests merchant hopping. However, the amount is in the higher end for such a transaction size but not extremely high. The increasing amounts over time (10\u219250\u2192100) could indicate some sort of trend or pattern that may need closer examination.",
+          "key_findings": [
+            "multiple merchants",
+            "increasing amounts"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": true
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T01:45:30.972752",
+        "analysis": {
+          "score": 85,
+          "confidence": 70,
+          "analysis": "The geographic risk assessment identified potential surveillance or proxy activity by analyzing transaction locations in Mumbai, Maharashtra. With two unique locations in the same time window and multiple transactions, this exceeds normal business patterns where a single location is expected during peak periods.",
+          "key_findings": [
+            "2 different locations within 4.5 minutes"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": true,
+            "travel_time_violation": true,
+            "vpn_proxy_suspected": true,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T01:46:03.056214",
+        "analysis": {
+          "The analysis indicates a major spike in the amount compared to the customer average. Based on the rules provided, this should be scored as 70-85 due to the significant deviation from the baseline. With a velocity higher than 10, there's an additional bonus of +20 points, which elevates the score further to 90. There are no factors suggesting financial risk beyond normal fluctuations, so the confidence level is medium.": {
+            "score": 90,
+            "confidence": 75,
+            "analysis": "A significant spike in transaction amount compared to customer average indicates a major anomaly.",
+            "key_findings": [
+              "amount_spike: true"
+            ],
+            "financial_indicators": {
+              "amount_spike": true,
+              "high_merchant_risk": false,
+              "unusual_payment_method": false,
+              "progressive_testing": false
+            }
+          },
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T01:46:33.124510",
+        "analysis": {
+          "score": 85,
+          "confidence": 70,
+          "analysis": "The analysis shows that automated behavior is present. The velocity of 5.52 transactions per minute indicates a high level of automation, with regular intervals suggesting scripted behavior. Despite the transactions being spread out over time, the fact that there are 25 transactions completed in 4.5 minutes and occurring at irregular timings aligns with scriptable actions rather than human actions. The low time between transactions (0.2 minutes on average) can also be attributed to automated processes designed for performance.",
+          "key_findings": [
+            "25 transactions in 4.5 minutes",
+            "Regular intervals suggest scripted behavior",
+            "Irregular timing suggests human behavior"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": true,
+            "regular_intervals": true,
+            "unusual_hours": false,
+            "high_frequency": true
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T01:48:41.440809",
+    "routing": {
+      "topic": "fraud-alerts",
+      "reason": "HIGH-CONFIDENCE FRAUD \u2192 AUTO-BLOCK",
+      "action": "Immediate block, no human review needed",
+      "confidence": 86.10839864174875,
+      "timestamp": "2025-12-22T01:48:41.440809"
+    },
+    "stored_at": "2025-12-22T01:48:41.685036"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 62.51470588235295,
+    "decision": "REVIEW",
+    "risk_analyst_score": 70,
+    "pattern_detective_score": 25,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 70% risk\n  - transactions >10\nPatternDetector: 25% risk\n  - unique merchants\nGeographicAnalyst: 10% risk\n  - Transaction from single location - normal\nRiskAssessor: 70% risk\nTemporalAnalyst: 20% risk\n  - transactions are occurring at 0.84 txn/min (low but not exceptionally), timing is inconsistent\nBehaviorAnalyst-collaboration: 75% risk\nRiskAssessor-collaboration: 75% risk\nStreamingIntelligenceConsensus: 75.0% risk\n\nStreaming Context:\n- Velocity: 4 txns in 4.8min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T01:52:34.663755",
+        "analysis": {
+          "score": 70,
+          "confidence": 90,
+          "analysis": "This transaction has a velocity that exceeds the threshold for suspicious activity. It is part of a window with higher velocity due to customer behavior patterns, and it may indicate an automated transaction or bot-like activity.",
+          "key_findings": [
+            "transactions >10",
+            "context suggests higher velocity due to customer baseline"
+          ],
+          "velocity_indicators": {
+            "high_velocity": true,
+            "rapid_fire_attack": false,
+            "automated_behavior": true,
+            "bot_like_pattern": true
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T01:53:03.657810",
+        "analysis": {
+          "score": 25,
+          "confidence": 75,
+          "analysis": "This transaction shows no evidence of fraud. There are only four transactions in total, which is within the normal range for a window size. The merchant has tested multiple times but only once, and each time, it seems to have worked consistently. The amount is exactly INR 500.00, which doesn't suggest any pattern towards fraud. There's no indication of card testing or progressive amounts; instead, there are four unique transactions with no repetition.",
+          "key_findings": [
+            "unique merchants",
+            "amounts",
+            "window size"
+          ],
+          "pattern_indicators": {
+            "cardTesting": false,
+            "progressiveAmounts": false,
+            "attackSignatureMatch": false,
+            "coordinatedAttack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T01:53:29.716762",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - no geographic anomaly detected",
+          "key_findings": [
+            "Transaction from single location - normal"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T01:53:49.773255",
+        "analysis": {
+          "score": 70,
+          "confidence": 80,
+          "analysis": "The customer average is equal to the current transaction amount of INR 500.00, indicating no significant deviation.",
+          "financial_indicators": {
+            "amount_spike": false,
+            "high_merchant_risk": false,
+            "unusual_payment_method": false,
+            "progressive_testing": false
+          },
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T01:54:21.919613",
+        "analysis": {
+          "score": 20,
+          "confidence": 75,
+          "analysis": "Low velocity - human behavior pattern",
+          "key_findings": [
+            "transactions are occurring at 0.84 txn/min (low but not exceptionally), timing is inconsistent"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": true,
+            "regular_intervals": true,
+            "unusual_hours": false,
+            "high_frequency": false
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T01:55:23.510177",
+    "routing": {
+      "topic": "human-review",
+      "reason": "UNCERTAIN \u2192 HUMAN REVIEW",
+      "action": "Flagged for manual investigation",
+      "confidence": 85.0,
+      "timestamp": "2025-12-22T01:55:23.510177"
+    },
+    "stored_at": "2025-12-22T01:55:23.551354"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 81.51594746716698,
+    "decision": "FRAUD DETECTED",
+    "risk_analyst_score": 80,
+    "pattern_detective_score": 60,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 70% risk\n  - 2 transactions in last 5 minutes\nPatternDetector: 60% risk\n  - amount is within expected range\nGeographicAnalyst: 50% risk\n  - Unable to parse structured response\nRiskAssessor: 80% risk\nTemporalAnalyst: 20% risk\n  - 0.56 txn/min\nBehaviorAnalyst-collaboration: 95% risk\nRiskAssessor-collaboration: 85% risk\nStreamingIntelligenceConsensus: 50% risk\n\nStreaming Context:\n- Velocity: 2 txns in 3.6min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T11:18:55.053776",
+        "analysis": {
+          "score": 70,
+          "confidence": 80,
+          "analysis": "The velocity score is determined based on the number of transactions and their average amount. With two transactions in the last five minutes, the transaction count is within the threshold for moderate velocity, but since each transaction exceeds the customer's baseline average of INR 500.00, this combination may indicate a higher risk of fraud,",
+          "key_findings": [
+            "2 transactions in last 5 minutes"
+          ],
+          "velocity_indicators": {
+            "high_velocity": false,
+            "automated_behavior": true,
+            "rapid_fire_attack": false,
+            "bot_like_pattern": true
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T11:19:13.137681",
+        "analysis": {
+          "score": 60,
+          "confidence": 50,
+          "analysis": "The transaction with an INR 500.00 amount falls within the average window and does not suggest fraudulent activity because it is a single large transaction that could be part of normal customer spending patterns.",
+          "key_findings": [
+            "amount is within expected range"
+          ],
+          "pattern_indicators": {
+            "cardTesting": false,
+            "progressiveAmounts": true,
+            "attackSignatureMatch": false,
+            "coordinatedAttack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T11:19:37.089278",
+        "analysis": {
+          "agent_name": "GeographicAnalyst",
+          "score": 50,
+          "confidence": 30,
+          "analysis": "{\"score\": 85, \"confidence\": 60, \"analysis\": \"The analysis shows a high confidence assessment with a score of 85. The transaction occurs in Mumbai, which is a major city and part of India's capital. The time span for the transaction is 3.6 minutes, which is extremely short. There is only one location in the window being analyzed, but considering the time frame alone, it's difficult to assess whether multiple locations are physically possible without more context or data. The geographic risk assessment suggests that this could be an attempt at VPN proxying or unauthorized travel, which has been flagged by other authorities as suspicious. Additionally, there is no indication of frequent location changes or significant movement patterns typical of normal business transactions,\"\n  \n    \n  \n    \n   \n    \n   \n    \n   \n    \n   \n    \n   \n    \n   \n    \n",
+          "key_findings": [
+            "Unable to parse structured response"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          }
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T11:19:52.973194",
+        "analysis": {
+          "score": 80,
+          "confidence": 93,
+          "analysis": "The amount is 1.67 times the customer average, which is within 2x average, so a score of 50-65 applies. The transaction velocity is higher than 10, adding +20 to the base 40 (from rule 4) brings it up to 60.",
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T11:20:19.126313",
+        "analysis": {
+          "score": 20,
+          "confidence": 70,
+          "analysis": "Low velocity - human behavior pattern",
+          "key_findings": [
+            "0.56 txn/min",
+            "2 transactions in 3.6 minutes"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": true,
+            "regular_intervals": false,
+            "unusual_hours": false,
+            "high_frequency": true
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T11:21:54.633330",
+    "routing": {
+      "topic": "human-review",
+      "reason": "UNCERTAIN \u2192 HUMAN REVIEW",
+      "action": "Flagged for manual investigation",
+      "confidence": 66.625,
+      "timestamp": "2025-12-22T11:21:54.633330"
+    },
+    "stored_at": "2025-12-22T11:21:54.676586"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 50.562896212782306,
+    "decision": "REVIEW",
+    "risk_analyst_score": 60,
+    "pattern_detective_score": 10,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 40% risk\n  - transactions = 3\nPatternDetector: 10% risk\n  - Single transaction - no pattern detection possible\nGeographicAnalyst: 10% risk\n  - Transaction from single location - normal\nRiskAssessor: 60% risk\n  - amount is 2-5x average (slightly above)\nTemporalAnalyst: 10% risk\n  - Insufficient data for temporal analysis\nBehaviorAnalyst-collaboration: 85% risk\nRiskAssessor-collaboration: 85% risk\nStreamingIntelligenceConsensus: 85% risk\n\nStreaming Context:\n- Velocity: 1 txns in 0.0min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T11:25:13.391070",
+        "analysis": {
+          "score": 40,
+          "confidence": 97.37642072853728,
+          "analysis": "This transaction has one recent transaction in the last five minutes and a customer average of INR 500 per transaction. It's the third transaction within this window, so it falls into the category where velocity is moderate (transactions 6-10). This suggests moderate activity but within typical expected levels.",
+          "key_findings": [
+            "transactions = 3",
+            "customer average = 500"
+          ],
+          "velocity_indicators": {
+            "high_velocity": false,
+            "automated_behavior": true,
+            "rapid_fire_attack": true,
+            "# of transactions in last 15 min is more than 15 (1 transaction), which could indicate automated behavior but the velocity is moderate since only one transaction. Wait, no: rapid fire attack implies more than 15 transactions within a short period? Or perhaps it's when the number exceeds certain thresholds. Maybe I need to check the rules again.": "rapid_fire_attack"
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T11:25:32.607812",
+        "analysis": {
+          "score": 10,
+          "confidence": 80,
+          "analysis": "Insufficient data - single transaction, no pattern possible",
+          "key_findings": [
+            "Single transaction - no pattern detection possible"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": false,
+            "attack_signature_match": false,
+            "coordinated_attack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T11:25:54.457002",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - no geographic anomaly detected",
+          "key_findings": [
+            "Transaction from single location - normal"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T11:26:12.556244",
+        "analysis": {
+          "score": 60,
+          "confidence": 75,
+          "analysis": "The amount is slightly higher than the customer average of INR 500.00, indicating a moderate spike in groceries.",
+          "key_findings": [
+            "amount is 2-5x average (slightly above)"
+          ],
+          "financial_indicators": {
+            "amount_spike": true,
+            "high_merchant_risk": false,
+            "unusual_payment_method": false,
+            "progressive_testing": false
+          },
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T11:26:31.444356",
+        "analysis": {
+          "score": 10,
+          "confidence": 85,
+          "analysis": "Single transaction - no timing pattern detected",
+          "key_findings": [
+            "Insufficient data for temporal analysis"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": false,
+            "regular_intervals": false,
+            "unusual_hours": false,
+            "high_frequency": false
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T11:27:24.723771",
+    "routing": {
+      "topic": "human-review",
+      "reason": "UNCERTAIN \u2192 HUMAN REVIEW",
+      "action": "Flagged for manual investigation",
+      "confidence": 84.67205259106716,
+      "timestamp": "2025-12-22T11:27:24.723771"
+    },
+    "stored_at": "2025-12-22T11:27:24.754749"
+  },
+  {
+    "transaction_id": "VELOCITY_FINAL",
+    "final_score": 100,
+    "decision": "FRAUD DETECTED",
+    "risk_analyst_score": 100,
+    "pattern_detective_score": 80,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 70% risk\nPatternDetector: 80% risk\n  - 13 transactions, 13 merchants, 2500 INR amount\nGeographicAnalyst: 95% risk\n  - 2 unique locations in 3.2 minutes\nRiskAssessor: 100% risk\nTemporalAnalyst: 85% risk\n  - transaction count is significantly higher than expected\nPatternDetector-collaboration: 65% risk\nTemporalAnalyst-collaboration: 65% risk\nBehaviorAnalyst-collaboration: 75.0% risk\nRiskAssessor-collaboration: 65% risk\nStreamingIntelligenceConsensus: 50% risk\n\nStreaming Context:\n- Velocity: 13 txns in 3.2min\n- Streaming Bonus: +10 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T11:43:40.533291",
+        "analysis": {
+          "score": 70,
+          "confidence": 82,
+          "analysis": "There are more than 10 transactions in the last 5 minutes. The average transaction amount is INR 200. This indicates a high velocity of purchases, which could be suspicious as it exceeds typical thresholds for fraud detection,",
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T11:43:58.815514",
+        "analysis": {
+          "score": 80,
+          "confidence": 95,
+          "analysis": "The transaction has a high volume (13 transactions) and multiple merchants in the same time frame. The amount is substantial but normal for a customer purchase. There's no mention of card testing or progressive amounts, which could indicate fraudulent activity.",
+          "key_findings": [
+            "13 transactions, 13 merchants, 2500 INR amount"
+          ],
+          "pattern_indicators": {
+            "cardTesting": false,
+            "progressiveAmounts": false,
+            "attackSignatureMatch": true,
+            "coordinatedAttack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T11:44:20.270633",
+        "analysis": {
+          "score": 95,
+          "confidence": 80,
+          "analysis": "The transaction is likely suspicious due to the presence of two unique locations within just over three minutes. This suggests multiple simultaneous or unintended locations being accessed at a time when physical travel is uncommon. The analysis indicates that this could be due to an unknown method like VPN or proxy activity. Based on these factors, the assessment concludes that there's a high level of geographic risk.",
+          "key_findings": [
+            "2 unique locations in 3.2 minutes",
+            "impossible travel within such time frame"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": true,
+            "travel_time_violation": true,
+            "vpn_proxy_suspected": true,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T11:44:35.031550",
+        "analysis": {
+          "score": 100,
+          "confidence": "100",
+          "analysis": "The amount is 2500.00, which is 12.5 times the customer average of INR 200.00. The transaction has a velocity multiplier due to the high number of transactions in the same window.",
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T11:44:51.221143",
+        "analysis": {
+          "score": 85,
+          "confidence": 60,
+          "analysis": "The analysis shows that automated scripts are more common in transactions with high velocity and regular intervals. The current transaction count is significantly higher than expected, which suggests potential scripted behavior.",
+          "key_findings": [
+            "transaction count is significantly higher than expected"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": true,
+            "regular_intervals": true,
+            "unusual_hours": false,
+            "high_frequency": true
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T11:46:12.531977",
+    "routing": {
+      "topic": "fraud-alerts",
+      "reason": "HIGH-CONFIDENCE FRAUD \u2192 AUTO-BLOCK",
+      "action": "Immediate block, no human review needed",
+      "confidence": 85.08874768348053,
+      "timestamp": "2025-12-22T11:46:12.531977"
+    },
+    "stored_at": "2025-12-22T11:46:12.579317"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 44.78832116788321,
+    "decision": "REVIEW",
+    "risk_analyst_score": 100,
+    "pattern_detective_score": 10,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 10% risk\n  - Normal transaction volume\nPatternDetector: 10% risk\n  - Single transaction - no pattern detection possible\nGeographicAnalyst: 10% risk\n  - Transaction from expected location\nRiskAssessor: 100% risk\n  - there is no transaction in a different product category\nTemporalAnalyst: 10% risk\n  - Insufficient data for temporal analysis\nBehaviorAnalyst-collaboration: 45% risk\nRiskAssessor-collaboration: 100% risk\nStreamingIntelligenceConsensus: 45% risk\n\nStreaming Context:\n- Velocity: 0 txns in 0.0min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T20:39:53.474661",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Low velocity (0 txns) - Normal behavior",
+          "key_findings": [
+            "Normal transaction volume"
+          ],
+          "velocity_indicators": {
+            "high_velocity": false,
+            "automated_behavior": false,
+            "rapid_fire_attack": false,
+            "bot_like_pattern": false
+          },
+          "agent_name": "BehaviorAnalyst"
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T20:40:26.216221",
+        "analysis": {
+          "score": 10,
+          "confidence": 80,
+          "analysis": "Insufficient data - single transaction, no pattern possible",
+          "key_findings": [
+            "Single transaction - no pattern detection possible"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": false,
+            "attack_signature_match": false,
+            "coordinated_attack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T20:40:44.995645",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - consistent with primary location",
+          "key_findings": [
+            "Transaction from expected location"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T20:41:05.339670",
+        "analysis": {
+          "score": 100,
+          "confidence": 100,
+          "analysis": "The transaction is within the normal variation range with a score of 25 due to the normal customer average and no velocity multiplier. The amount aligns perfectly with the customer average with no significant fluctuations.",
+          "financial_indicators": {
+            "amount_spike": false,
+            "high_merchant_risk": false,
+            "unusual_payment_method": false,
+            "progressive_testing": false
+          },
+          "key_findings": [
+            "there is no transaction in a different product category",
+            "the transaction does not exceed the customer average",
+            "the velocity isn't detected"
+          ],
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T20:41:23.194858",
+        "analysis": {
+          "score": 10,
+          "confidence": 85,
+          "analysis": "Single transaction - no timing pattern detected",
+          "key_findings": [
+            "Insufficient data for temporal analysis"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": false,
+            "regular_intervals": false,
+            "unusual_hours": false,
+            "high_frequency": false
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T20:42:23.276158",
+    "routing": {
+      "topic": "human-review",
+      "reason": "UNCERTAIN \u2192 HUMAN REVIEW",
+      "action": "Flagged for manual investigation",
+      "confidence": 85.625,
+      "timestamp": "2025-12-22T20:42:23.276158"
+    },
+    "stored_at": "2025-12-22T20:42:23.324754"
+  },
+  {
+    "transaction_id": "NORMAL_001",
+    "final_score": 35.27272727272727,
+    "decision": "APPROVED",
+    "risk_analyst_score": 70,
+    "pattern_detective_score": 10,
+    "decision_maker_reasoning": "5-Agent Consensus Analysis:\n\nBehaviorAnalyst: 10% risk\n  - Normal transaction volume\nPatternDetector: 10% risk\n  - Single transaction - no pattern detection possible\nGeographicAnalyst: 10% risk\n  - Transaction from expected location\nRiskAssessor: 70% risk\n  - No spikes detected\nTemporalAnalyst: 10% risk\n  - Insufficient data for temporal analysis\nBehaviorAnalyst-collaboration: 75% risk\nRiskAssessor-collaboration: 50.0% risk\nStreamingIntelligenceConsensus: 35% risk\n\nStreaming Context:\n- Velocity: 0 txns in 0.0min\n- Streaming Bonus: +0 points\n",
+    "agent_discussion": [
+      {
+        "agent": "BehaviorAnalyst",
+        "timestamp": "2025-12-22T20:43:22.649045",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Low velocity (0 txns) - Normal behavior",
+          "agent_name": "BehaviorAnalyst",
+          "key_findings": [
+            "Normal transaction volume"
+          ],
+          "velocity_indicators": {
+            "high_velocity": false,
+            "automated_behavior": false,
+            "rapid_fire_attack": false,
+            "bot_like_pattern": false
+          }
+        }
+      },
+      {
+        "agent": "PatternDetector",
+        "timestamp": "2025-12-22T20:43:44.261537",
+        "analysis": {
+          "score": 10,
+          "confidence": 80,
+          "analysis": "Insufficient data - single transaction, no pattern possible",
+          "key_findings": [
+            "Single transaction - no pattern detection possible"
+          ],
+          "pattern_indicators": {
+            "card_testing": false,
+            "progressive_amounts": false,
+            "attack_signature_match": false,
+            "coordinated_attack": false
+          },
+          "agent_name": "PatternDetector"
+        }
+      },
+      {
+        "agent": "GeographicAnalyst",
+        "timestamp": "2025-12-22T20:44:04.297525",
+        "analysis": {
+          "score": 10,
+          "confidence": 90,
+          "analysis": "Single location - consistent with primary location",
+          "key_findings": [
+            "Transaction from expected location"
+          ],
+          "geographic_indicators": {
+            "location_impossibility": false,
+            "travel_time_violation": false,
+            "vpn_proxy_suspected": false,
+            "location_hopping": false
+          },
+          "agent_name": "GeographicAnalyst"
+        }
+      },
+      {
+        "agent": "RiskAssessor",
+        "timestamp": "2025-12-22T20:44:25.912667",
+        "analysis": {
+          "score": 70,
+          "confidence": 90,
+          "analysis": "A single grocery transaction equal to the customer average results in normal activity. No deviation indicates stable behavior. So, confidence is high.",
+          " confidence": 90,
+          "key_findings": [
+            "No spikes detected"
+          ],
+          "financial_indicators": {
+            "amount_spike": false,
+            "high_merchant_risk": true,
+            "unusual_payment_method": true,
+            "progressive_testing": true
+          },
+          "agent_name": "RiskAssessor"
+        }
+      },
+      {
+        "agent": "TemporalAnalyst",
+        "timestamp": "2025-12-22T20:44:45.768635",
+        "analysis": {
+          "score": 10,
+          "confidence": 85,
+          "analysis": "Single transaction - no timing pattern detected",
+          "key_findings": [
+            "Insufficient data for temporal analysis"
+          ],
+          "temporal_indicators": {
+            "scripted_behavior": false,
+            "regular_intervals": false,
+            "unusual_hours": false,
+            "high_frequency": false
+          },
+          "agent_name": "TemporalAnalyst"
+        }
+      }
+    ],
+    "timestamp": "2025-12-22T20:45:51.222032",
+    "routing": {
+      "topic": "human-review",
+      "reason": "UNCERTAIN \u2192 HUMAN REVIEW",
+      "action": "Flagged for manual investigation",
+      "confidence": 85.25,
+      "timestamp": "2025-12-22T20:45:51.222032"
+    },
+    "stored_at": "2025-12-22T20:45:51.260145"
   }
 ]
