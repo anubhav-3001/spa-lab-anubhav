@@ -300,7 +300,7 @@ class ProductionAgentCoordinator:
         baseline = streaming_context.get('baseline', {})
         
         # === Velocity Collaboration ===
-        if velocity.get('transaction_count', 0) > 5:
+        if velocity.get('transaction_count', 0) > 2:
             print(f"  {Fore.YELLOW}🔄 Velocity Collaboration: PatternDetector ↔ TemporalAnalyst{Style.RESET_ALL}")
             
             velocity_question = f"High velocity detected ({velocity['transaction_count']} transactions in {velocity.get('time_span_minutes', 0):.1f} min). Does this align with automated attack patterns?"

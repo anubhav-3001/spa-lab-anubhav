@@ -27,7 +27,7 @@ class BaseAgent(ABC):
         
         # Ollama configuration
         self.ollama_url = "http://localhost:11434/api/generate"
-        self.model = "qwen3:4b"  # User requested model
+        self.model = "deepseek-r1:1.5b"  # User requested model
     
     def get_system_prompt(self) -> str:
         """Get system prompt for this agent"""

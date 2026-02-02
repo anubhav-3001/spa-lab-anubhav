@@ -141,7 +141,10 @@ Return JSON:
 
 
         # Cap score for first transaction
-        if avg_amount == 0:
+        if tx_count <= 1:
+            result['score'] = 15
+            result['analysis'] = "Single transaction - insufficient history for velocity analysis"
+        elif avg_amount == 0:
             result['score'] = min(result.get('score', 15), 20)
             result['analysis'] = "First transaction for customer - establishing baseline"
         

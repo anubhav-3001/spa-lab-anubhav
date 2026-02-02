@@ -308,7 +308,7 @@ class DatasetValidator:
                     # Create a new synthetic transaction based on the last one
                     new_tx = Transaction(
                         transaction_id=f"GEN_{last_tx.transaction_id}_{len(selected_txns_rows)}",
-                        timestamp=last_tx.timestamp, # Will be adjusted below anyway
+                        timestamp=datetime.now().isoformat(), # Use current time (FRESH)
                         customer_id=last_tx.customer_id,
                         amount=last_tx.amount * (0.9 + random.random() * 0.2), # Slight variation
                         currency=last_tx.currency,
@@ -461,6 +461,18 @@ class DatasetValidator:
         if not self.producer:
             return
         
+        # Helper to safely extract finding
+        def extract_finding(entry):
+            try:
+                analysis = entry.get("analysis", {})
+                if isinstance(analysis, dict):
+                    findings = analysis.get("key_findings", [])
+                    if isinstance(findings, list) and len(findings) > 0:
+                        return str(findings[0])
+                return ""
+            except:
+                return ""
+                
         decision_data = {
             "transaction_id": decision.transaction_id,
             "timestamp": decision.timestamp,
@@ -471,7 +483,7 @@ class DatasetValidator:
                 {
                     "agent": entry.get("agent", "Unknown"),
                     "score": entry.get("analysis", {}).get("score", 0) if isinstance(entry.get("analysis"), dict) else 0,
-                    "finding": entry.get("analysis", {}).get("key_findings", [""])[0] if isinstance(entry.get("analysis"), dict) else ""
+                    "finding": extract_finding(entry)
                 }
                 for entry in decision.agent_discussion if isinstance(entry, dict)
             ]
@@ -573,20 +585,25 @@ class DatasetValidator:
             tx = self.map_to_transaction(row)
             is_last = (idx == len(customer_txns) - 1)
             
-            # ADJUST TIMESTAMPS: Compress all transactions into 5-minute window
-            # This ensures velocity window contains all history when analyzing target
-            from datetime import datetime, timedelta
-            if idx == 0:
-                # First transaction: use current time as base
-                base_time = datetime.now()
-                tx.timestamp = base_time.isoformat()
+            # ADJUST TIMESTAMPS: 
+            # Check if transaction is already fresh (synthetic/recent - within 5 min)
+            is_fresh = False
+            try:
+                tx_dt = datetime.fromisoformat(tx.timestamp.replace('Z', '+00:00'))
+                if tx_dt.tzinfo is None: tx_dt = tx_dt.replace(tzinfo=None)
+                if abs((datetime.now() - tx_dt).total_seconds()) < 300: # Within 5 minutes only
+                    is_fresh = True
+            except:
+                pass
+
+            if is_fresh:
+                # Trust the existing timestamp for truly current data
+                pass 
+            
             else:
-                # Subsequent transactions: 
-                # If fraud (Scenario 2/5): rapid fire (30s)
-                # If legit (Scenario 1): space them out by 1 HOUR to avoid velocity triggers
-                spacing = 30 if expect_fraud else 3600 
-                tx_time = base_time + timedelta(seconds=spacing * idx)
-                tx.timestamp = tx_time.isoformat()
+                # For historical data, preserve the original dates from CSV
+                # Don't apply time travel - just use the dates as they are
+                pass
             
             # --- Update Local Profile Stats ---
             if history_agg['first_seen'] is None:
@@ -639,7 +656,15 @@ class DatasetValidator:
                     print(f"{Fore.RED}Coordinator not initialized. Skipping analysis.{Style.RESET_ALL}")
             else:
                 # Add to context
-                print(f"  Tx {idx+1} (History): {tx.timestamp.split('T')[0]} | ₹{tx.amount:,.2f} | {tx.shipping_city} (Avg: ₹{avg_amt:,.0f})")
+                # Parse timestamp to show actual date
+                try:
+                    tx_dt = datetime.fromisoformat(tx.timestamp.replace('Z', '+00:00'))
+                    if tx_dt.tzinfo is None: tx_dt = tx_dt.replace(tzinfo=None)
+                    date_str = tx_dt.strftime('%Y-%m-%d')
+                except:
+                    date_str = tx.timestamp.split('T')[0]
+                
+                print(f"  Tx {idx+1} (History): {date_str} | ₹{tx.amount:,.2f} | {tx.shipping_city} (Avg: ₹{avg_amt:,.0f})")
                 
                 # Publish to Kafka
                 self._publish_transaction(tx)

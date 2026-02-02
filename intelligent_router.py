@@ -17,7 +17,8 @@ class IntelligentRouter:
         self.producer = KafkaProducer(
             bootstrap_servers=config.KAFKA_BOOTSTRAP_SERVERS,
             value_serializer=lambda v: json.dumps(v).encode('utf-8'),
-            key_serializer=lambda k: k.encode('utf-8') if k else None
+            key_serializer=lambda k: k.encode('utf-8') if k else None,
+            api_version=(2, 5, 0)  # Explicit version to avoid auto-detection issues
         )
         
         # Define topics

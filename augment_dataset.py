@@ -45,7 +45,7 @@ def augment_dataset(input_path="uae_ecom_fraud_100k.csv", output_path="uae_ecom_
         print("Error: Dataset is empty after cleanup!")
         return
         
-    base_time = datetime.utcnow()
+    base_time = datetime.utcnow() - timedelta(days=60)
     
     new_rows = []
     current_txn_id = SYNTHETIC_TXN_START_ID
@@ -127,15 +127,17 @@ def augment_dataset(input_path="uae_ecom_fraud_100k.csv", output_path="uae_ecom_
         normal_uid = SYNTHETIC_USER_START_ID + 1 + i
         norm_rows = create_user_txns(normal_uid, 5, 200.0, is_fraud=False)
         for idx, r in enumerate(norm_rows):
-            # Place the second-to-last txn inside the 5-min window so velocity > 0
+            # Spread transactions naturally over time for realistic behavior
             if idx == 4:
-                t = base_time # Target
+                t = base_time # Target (NOW)
             elif idx == 3:
-                t = base_time - timedelta(minutes=3) # In window
+                t = base_time - timedelta(days=7) # 1 week ago
             elif idx == 2:
-                t = base_time - timedelta(minutes=10) # Just outside
+                t = base_time - timedelta(days=14) # 2 weeks ago
+            elif idx == 1:
+                t = base_time - timedelta(days=21) # 3 weeks ago
             else:
-                t = base_time - timedelta(days=2-idx) # Old history
+                t = base_time - timedelta(days=30) # 1 month ago
                 
             r['timestamp_utc'] = t.isoformat() + "Z"
         new_rows.extend(norm_rows)

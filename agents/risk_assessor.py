@@ -129,8 +129,13 @@ Return JSON:
         deviation_pct = ((amount / avg_amount - 1) * 100) if avg_amount > 0 else 0
         tx_count = velocity.get('transaction_count', 0)
         
-
-                
+        # Override 1: First transaction or low deviation -> Low Risk
+        if tx_count <= 1:
+            result['score'] = 15
+            result['analysis'] = "Single transaction - standard risk assessment."
+        elif abs(deviation_pct) < 20.0:
+            result['score'] = 15
+            result['analysis'] = f"Normal amount variation ({deviation_pct:.1f}% deviation)"
         # Override 2: Exact match amount -> Very Low Risk
         if abs(deviation_pct) < 1.0:
             result['score'] = 10

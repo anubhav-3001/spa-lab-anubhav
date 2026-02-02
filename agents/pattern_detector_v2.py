@@ -97,9 +97,13 @@ Return JSON with your risk assessment (0-100):
             result = json.loads(response_clean)
             result['agent_name'] = self.name
             
-            # CRITICAL OVERRIDE: REMOVED to FORCE OLLAMA
-            # tx_count = velocity.get('transaction_count', 0)
-            # if tx_count <= 1: ... (Removed)
+            # CRITICAL OVERRIDE: Low transaction count = normal behavior
+            tx_count = velocity.get('transaction_count', 0)
+            if tx_count <= 3:
+                result['score'] = 10
+                result['confidence'] = 85
+                result['analysis'] = f"Low transaction count ({tx_count}) - insufficient data for pattern detection"
+                result['key_findings'] = ['Normal transaction volume, no attack pattern detected']
             
             return result
             
