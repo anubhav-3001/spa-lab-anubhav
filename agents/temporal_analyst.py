@@ -94,12 +94,12 @@ Return JSON with your assessment:
             result = json.loads(response_clean)
             result['agent_name'] = self.name
             
-            # CRITICAL OVERRIDE: REMOVED to FORCE OLLAMA
-            # tx_count = velocity.get('transaction_count', 0)
-            # vel_score = velocity.get('velocity_score', 0)
-            # if tx_count <= 1: ... (Removed)
-            
-
+            # CRITICAL OVERRIDE: Single transaction cannot be scripted interval
+            if tx_count <= 1:
+                result['score'] = 10
+                result['confidence'] = 90
+                result['analysis'] = 'Single transaction detected. No timing patterns available.'
+                result['key_findings'] = ['Single transaction, insufficient history']
             
             return result
             

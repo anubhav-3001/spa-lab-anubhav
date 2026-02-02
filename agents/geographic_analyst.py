@@ -92,10 +92,12 @@ Return JSON with your assessment:
             result = json.loads(response_clean)
             result['agent_name'] = self.name
             
-            # CRITICAL OVERRIDES: REMOVED to FORCE OLLAMA
-            # Check for Shipping vs Billing Mismatch and Single Location overrides removed.
-            
-
+            # CRITICAL OVERRIDE: Single location is inherently normal
+            if unique_locs <= 1:
+                result['score'] = 10
+                result['confidence'] = 90
+                result['analysis'] = 'Single location detected. No geographic risk.'
+                result['key_findings'] = ['Single location, normal behavior']
             
             return result
             

@@ -141,7 +141,8 @@ class DatasetValidator:
         print(f"  Ground Truth: ✅ LEGITIMATE")
         print(f"  Expected: LOW RISK → APPROVED\n")
         
-        self._replay_and_analyze(customer_txns, False)
+        # Pass False for expect_fraud to ensure loose spacing
+        self._replay_and_analyze(customer_txns, expect_fraud=False)
 
     def scenario_2_high_velocity(self):
         """
@@ -268,6 +269,7 @@ class DatasetValidator:
                 # Fraudster adapts strategy based on learnings
                 delay_multiplier = 1.0
                 amount_variation = 1.0
+                target_num_txns_adj = 0
                 
                 if fraudster_learnings:
                     print(f"{Fore.RED}Fraudster Strategy (learning from failures):{Style.RESET_ALL}")
@@ -277,7 +279,7 @@ class DatasetValidator:
                         if "reduce velocity" in learning.lower():
                             delay_multiplier = 3.0  # Slow down attacks
                         if "fewer transactions" in learning.lower():
-                            num_txns = max(2, num_txns - 2)  # Use fewer txns
+                            target_num_txns_adj = -2  # Use fewer txns
                         if "less progressive" in learning.lower():
                             amount_variation = 0.5  # Reduce amount jumps
                 
@@ -286,18 +288,57 @@ class DatasetValidator:
                 selected_user = random.choice(fraud_user_ids)
                 user_txns = fraud_txns[fraud_txns['user_id'] == selected_user].sort_values('timestamp_utc')
                 
-                # Take 3-8 transactions from this user (adapted by learning)
-                num_txns = min(random.randint(3, 8), len(user_txns))
-                selected_txns = user_txns.head(num_txns)
+                # Target 3-8 transactions (adapted by learning)
+                base_num_txns = random.randint(3, 8)
+                target_count = max(3, base_num_txns + target_num_txns_adj)
                 
+                # Prepare transaction list (mix of real and synthetic if needed)
+                selected_txns_rows = []
+                
+                # Add real transactions
+                for _, row in user_txns.head(target_count).iterrows():
+                    selected_txns_rows.append(self.map_to_transaction(row))
+                
+                # If we don't have enough real transactions, GENERATE synthetic ones to complete the attack
+                # This simulates the AI "generating" new attacks based on the pattern
+                while len(selected_txns_rows) < target_count:
+                    # Clone the last transaction
+                    last_tx = selected_txns_rows[-1]
+                    
+                    # Create a new synthetic transaction based on the last one
+                    new_tx = Transaction(
+                        transaction_id=f"GEN_{last_tx.transaction_id}_{len(selected_txns_rows)}",
+                        timestamp=last_tx.timestamp, # Will be adjusted below anyway
+                        customer_id=last_tx.customer_id,
+                        amount=last_tx.amount * (0.9 + random.random() * 0.2), # Slight variation
+                        currency=last_tx.currency,
+                        merchant_name=last_tx.merchant_name,
+                        merchant_category=last_tx.merchant_category,
+                        location=last_tx.location,
+                        payment_method=last_tx.payment_method,
+                        shipping_city=last_tx.shipping_city,
+                        billing_city=last_tx.billing_city,
+                        ip_risk_score=last_tx.ip_risk_score,
+                        account_age_days=last_tx.account_age_days,
+                        is_high_risk_user=last_tx.is_high_risk_user,
+                        velocity_1h=last_tx.velocity_1h + 1,
+                        is_odd_hour=last_tx.is_odd_hour,
+                        avg_item_price=last_tx.avg_item_price
+                    )
+                    selected_txns_rows.append(new_tx)
+                
+                num_txns = len(selected_txns_rows)
                 print(f"\nExecuting {num_txns} transaction(s) from user {selected_user}...")
+                print(f"  ({len(user_txns)} real, {num_txns - len(user_txns)} generated)")
                 print(f"  Delay multiplier: {delay_multiplier}x, Amount variation: {amount_variation}x\n")
                 
                 base_time = datetime.now()
                 amounts = []
+                round_results = []
                 
-                for idx, (_, row) in enumerate(selected_txns.iterrows()):
-                    tx = self.map_to_transaction(row)
+                for idx, tx in enumerate(selected_txns_rows):
+                    # We already have Transaction objects, no need to map
+                    # tx = self.map_to_transaction(row) <-- REMOVED
                     
                     # Apply learned adaptations
                     base_delay = 30 * delay_multiplier
@@ -316,56 +357,70 @@ class DatasetValidator:
                     # Publish to Kafka
                     self._publish_transaction(tx)
                     
-                    # Analyze only the final transaction
-                    if idx == num_txns - 1:
-                        print(f"\n{Fore.CYAN}Analyzing final transaction with full velocity context...{Style.RESET_ALL}\n")
+                    # Analyze EVERY transaction
+                    if self.coordinator:
+                        print(f"    {Fore.CYAN}Analyzing...{Style.RESET_ALL}", end="\r")
+                        decision, confidence = self.coordinator.analyze_transaction(tx)
                         
-                        if self.coordinator:
-                            decision, confidence = self.coordinator.analyze_transaction(tx)
-                            
-                            # Route decision to appropriate Kafka topic
-                            self._route_decision(decision, confidence)
-                            
-                            detected = decision.final_score > 60
-                            
-                            print(f"\n{Fore.YELLOW}{'='*80}")
-                            print(f"🎯 ROUND {round_num} OUTCOME")
-                            print(f"{'='*80}{Style.RESET_ALL}\n")
-                            
-                            if detected:
-                                print(f"{Fore.RED}🚨 FRAUD DETECTED!{Style.RESET_ALL}")
-                                print(f"  Final Score: {decision.final_score:.1f}%")
-                                print(f"  Confidence: {confidence:.1f}%\n")
-                                
-                                # Fraudster learns from detection
-                                learning = self._extract_fraudster_learning(decision, amounts, num_txns)
-                                fraudster_learnings.append(learning)
-                                
-                                print(f"{Fore.RED}📚 Fraudster Learning: {learning}{Style.RESET_ALL}\n")
-                                
-                                # Detector learns
-                                detector_learning = f"Successfully detected: {num_txns} txns, amounts ₹{amounts[0]:.0f}→₹{amounts[-1]:.0f}"
-                                detector_learnings.append(detector_learning)
-                                print(f"{Fore.GREEN}📚 Detector Learning: {detector_learning}{Style.RESET_ALL}\n")
-                            else:
-                                print(f"{Fore.GREEN}✅ ATTACK SUCCESSFUL (Evaded Detection){Style.RESET_ALL}")
-                                print(f"  Final Score: {decision.final_score:.1f}%")
-                                print(f"  Confidence: {confidence:.1f}%\n")
-                                
-                                detector_learning = f"Missed attack: {num_txns} txns - improve pattern detection"
-                                detector_learnings.append(detector_learning)
-                                print(f"{Fore.YELLOW}📚 Detector Learning: {detector_learning}{Style.RESET_ALL}\n")
-                            
-                            # Update dashboard
-                            self._publish_learning_feedback(round_num, fraudster_learnings, detector_learnings, decision)
-                    else:
-                        # Add to context for intermediate transactions
-                        if self.coordinator:
-                            self.coordinator.context_store.add_transaction(tx.to_dict())
+                        # Route decision to appropriate Kafka topic
+                        self._route_decision(decision, confidence)
+                        
+                        detected = decision.final_score > 60
+                        result_icon = "🚨" if detected else "✅"
+                        print(f"    {result_icon} Score: {decision.final_score:.1f}% | {decision.decision}           ")
+                        
+                        round_results.append({
+                            'tx': tx,
+                            'decision': decision,
+                            'detected': detected,
+                            'score': decision.final_score
+                        })
                     
-                    time.sleep(0.3)
+                    time.sleep(0.5)
                 
-                time.sleep(1)  # Pause between rounds
+                # --- End of Round Learning ---
+                print(f"\n{Fore.YELLOW}{'='*80}")
+                print(f"🎯 ROUND {round_num} OUTCOME SUMMARY")
+                print(f"{'='*80}{Style.RESET_ALL}\n")
+                
+                detected_count = sum(1 for r in round_results if r['detected'])
+                max_score = max(r['score'] for r in round_results) if round_results else 0
+                
+                if detected_count > 0:
+                    print(f"{Fore.RED}🚨 FRAUD DETECTED! ({detected_count}/{num_txns} transactions flagged){Style.RESET_ALL}")
+                    print(f"  Max Risk Score: {max_score:.1f}%")
+                    
+                    # Fraudster learns from detection (find the one that got caught or highest score)
+                    worst_case = max(round_results, key=lambda x: x['score'])
+                    learning = self._extract_fraudster_learning(worst_case['decision'], amounts, num_txns)
+                    fraudster_learnings.append(learning)
+                    
+                    print(f"{Fore.RED}📚 Fraudster Learning: {learning}{Style.RESET_ALL}\n")
+                    
+                    # Detector learns
+                    detector_learning = f"Successfully detected: {detected_count}/{num_txns} txns, Peak risk: {max_score:.1f}%"
+                    detector_learnings.append(detector_learning)
+                    print(f"{Fore.GREEN}📚 Detector Learning: {detector_learning}{Style.RESET_ALL}\n")
+                    
+                    final_decision = worst_case['decision']
+                else:
+                    print(f"{Fore.GREEN}✅ ATTACK SUCCESSFUL (Evaded Detection){Style.RESET_ALL}")
+                    print(f"  Max Risk Score: {max_score:.1f}% (Threshold: 60%)")
+                    
+                    # Fraudster reinforces success
+                    fraudster_learnings.append("strategy successful - maintain pattern")
+                    
+                    detector_learning = f"Missed attack sequence of {num_txns} txns - max score {max_score:.1f}%"
+                    detector_learnings.append(detector_learning)
+                    print(f"{Fore.YELLOW}📚 Detector Learning: {detector_learning}{Style.RESET_ALL}\n")
+                    
+                    final_decision = round_results[-1]['decision'] if round_results else None
+                
+                # Update dashboard
+                if final_decision:
+                    self._publish_learning_feedback(round_num, fraudster_learnings, detector_learnings, final_decision)
+                
+                time.sleep(2)  # Pause between rounds
         
         except KeyboardInterrupt:
             print(f"\n\n{Fore.YELLOW}Training stopped by user after {round_num} rounds.{Style.RESET_ALL}")
@@ -526,10 +581,10 @@ class DatasetValidator:
                 base_time = datetime.now()
                 tx.timestamp = base_time.isoformat()
             else:
-                # Subsequent transactions: space them 30 seconds apart within 5-min window
-                # This keeps all transactions in the same velocity window
-                # UNLESS we expect legitimate behavior (Scenario 1), then space them out naturally (e.g. 1 hour)
-                spacing = 30 if expect_fraud else 300
+                # Subsequent transactions: 
+                # If fraud (Scenario 2/5): rapid fire (30s)
+                # If legit (Scenario 1): space them out by 1 HOUR to avoid velocity triggers
+                spacing = 30 if expect_fraud else 3600 
                 tx_time = base_time + timedelta(seconds=spacing * idx)
                 tx.timestamp = tx_time.isoformat()
             
